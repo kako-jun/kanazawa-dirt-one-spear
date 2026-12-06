@@ -2,87 +2,108 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { apiClient, Race } from '@/lib/api-client'
+import { formatDateJP } from '@/lib/paper-utils'
+import { EarAds } from '@/components/paper/banners'
 
+const NAV_ITEMS = [
+  { href: '/', label: 'ホーム' },
+  { href: '/ai', label: '予想の仕組み' },
+  { href: '/strategies', label: '作戦と検証' },
+  { href: '/stats', label: '統計' },
+  { href: '/racecourse', label: '競馬場' },
+  { href: '/history', label: '履歴' },
+]
+
+/**
+ * 紙面上部（題字ブロック）。
+ * ロゴは左上隅に「塊」で置き、日付・天候馬場を周りに詰め、
+ * 右に耳広告2枠を並べる。一本槍串刺しの絵は地紋として固定で敷く。
+ * 発行情報は直近の開催日（APIの最新レース日）の実データで組む。
+ */
 export default function Header() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [latestDate, setLatestDate] = useState<string | null>(null)
+  const [dayRaces, setDayRaces] = useState<Race[]>([])
+
+  useEffect(() => {
+    let cancelled = false
+    apiClient
+      .getRaces()
+      .then((races) => {
+        if (cancelled || races.length === 0) return
+        const maxDate = races.reduce(
+          (max, r) => (r.date > max ? r.date : max),
+          races[0].date,
+        )
+        const day = races.filter(
+          (r) => r.date.slice(0, 10) === maxDate.slice(0, 10),
+        )
+        setLatestDate(maxDate)
+        setDayRaces(day)
+      })
+      .catch(() => {
+        /* 発行情報が取れない場合は日付のみで組む */
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const feature = dayRaces.find((r) => r.race_number === 10) ?? dayRaces[0]
+  const today = new Date()
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
 
   return (
-    <header className="showa-sign text-retro-wheat shadow-sign">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* ロゴエリア */}
-        <div className="py-5 border-b-2 border-retro-gold-dark">
-          <Link href="/" className="block">
-            <div className="flex flex-col items-center gap-2">
-              <Image
-                src="/images/kanazawa-dart-logo.webp"
-                alt="金沢ダート一本槍 Kanazawa Dart 1 Spear"
-                width={900}
-                height={173}
-                priority
-                className="max-w-[900px] w-full h-auto drop-shadow-md"
-                sizes="(max-width: 640px) 90vw, (max-width: 1024px) 720px, 900px"
-              />
-              <p className="sr-only">データ分析で選ぶ三連単一点予想</p>
-            </div>
+    <header className="np-root">
+      <div className="np-top-block">
+        {/* 題字の地紋: 絵は文字の無い領域にだけ収まる専用ストリップ */}
+        <div className="np-masthead-art" aria-hidden="true" />
+        <div className="np-brand">
+          <h1 className="np-visually-hidden">金沢ダート一本槍</h1>
+          <Link href="/" aria-label="金沢ダート一本槍 ホーム">
+            <Image
+              src="/images/kanazawa-logo-v2.webp"
+              alt="金沢ダート一本槍"
+              width={1100}
+              height={196}
+              priority
+              className="np-logo"
+            />
           </Link>
+          <div className="np-brand-sub">KANAZAWA DIRT ONE SPEAR</div>
+          <p className="np-brand-slogan">三連単、一点勝負。</p>
+          <p className="np-brand-foot">発行 金沢ダート一本槍 編集部 ／ 開催日に発行</p>
         </div>
-
-        {/* ナビゲーション */}
-        <nav className="py-3">
-          {/* デスクトップメニュー */}
-          <div className="hidden md:flex items-center justify-center gap-1">
-            {[
-              { href: '/', label: 'ホーム' },
-              { href: '/ai', label: 'オッズ順予想' },
-              { href: '/stats', label: '統計' },
-              { href: '/racecourse', label: '競馬場' },
-              { href: '/history', label: '履歴' },
-            ].map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="px-5 py-2 font-bold text-retro-wheat hover:bg-retro-brown-light hover:text-retro-sepia rounded transition-colors border border-transparent hover:border-retro-gold-dark text-sm tracking-wide"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
-
-          {/* モバイルメニューボタン */}
-          <div className="md:hidden flex justify-center">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="px-6 py-2 bg-retro-brown-light text-retro-wheat font-bold rounded border-2 border-retro-brown-dark text-sm"
-              aria-label="メニューを開く"
-            >
-              {mobileMenuOpen ? '✕ 閉じる' : '☰ メニュー'}
-            </button>
-          </div>
-
-          {/* モバイルメニュー */}
-          {mobileMenuOpen && (
-            <div className="md:hidden mt-3 flex flex-col gap-1 bg-retro-brown-dark rounded border-2 border-retro-brown p-3">
-              {[
-                { href: '/', label: 'ホーム' },
-                { href: '/ai', label: 'オッズ順予想' },
-                { href: '/stats', label: '統計' },
-                { href: '/racecourse', label: '競馬場' },
-                { href: '/history', label: '履歴' },
-              ].map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="px-4 py-3 font-bold text-retro-wheat hover:bg-retro-brown hover:text-retro-sepia rounded transition-colors text-center text-sm"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </div>
+        <div className="np-top-info">
+          <p>
+            <b>{formatDateJP(latestDate ?? todayStr)}</b>
+            {latestDate ? '　直近の開催日' : ''}
+          </p>
+          {feature ? (
+            <p>
+              金沢競馬・全{dayRaces.length}R　天候 <b>{feature.weather}</b>　馬場{' '}
+              <b>{feature.track_condition}</b>（ダート）
+            </p>
+          ) : (
+            <p>金沢競馬専門 AI予想紙</p>
           )}
-        </nav>
+          <p>
+            定価 <b>無料</b>（Web版）　金沢競馬専門 AI予想紙
+          </p>
+        </div>
+        <EarAds />
       </div>
+
+      {/* 紙面の目次（サイト内ナビゲーション） */}
+      <nav className="np-nav" aria-label="サイト内メニュー">
+        <span className="np-nav-k">目次</span>
+        {NAV_ITEMS.map((item) => (
+          <Link key={item.href} href={item.href}>
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   )
 }
