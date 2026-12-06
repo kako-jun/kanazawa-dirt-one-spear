@@ -83,14 +83,34 @@ export interface Statistics {
   recent_results: string[]
 }
 
+// 引数なしの getRaces() の進行中リクエスト。
+// 共有 Header とページ本体が同じ表示でそれぞれ呼んでも、取得が1回に
+// まとまるようモジュール内で共有する（React の cache() と同じ役割を
+// クライアント側で担う）。決着したら共有は破棄するので、失敗時は
+// 次の呼び出しで再取得でき、呼び出し側のフォールバックは従来どおり。
+let racesInFlight: Promise<Race[]> | null = null
+
+async function fetchRaces(date?: string): Promise<Race[]> {
+  const url = date
+    ? `${API_BASE_URL}/api/races?date=${date}`
+    : `${API_BASE_URL}/api/races`
+  const response = await fetch(url)
+  if (!response.ok) throw new Error('Failed to fetch races')
+  return response.json()
+}
+
 export const apiClient = {
   async getRaces(date?: string): Promise<Race[]> {
-    const url = date
-      ? `${API_BASE_URL}/api/races?date=${date}`
-      : `${API_BASE_URL}/api/races`
-    const response = await fetch(url)
-    if (!response.ok) throw new Error('Failed to fetch races')
-    return response.json()
+    if (date) return fetchRaces(date)
+    if (!racesInFlight) {
+      const request = fetchRaces()
+      racesInFlight = request
+      const clear = () => {
+        if (racesInFlight === request) racesInFlight = null
+      }
+      request.then(clear, clear)
+    }
+    return racesInFlight
   },
 
   async getRace(raceId: string): Promise<Race> {

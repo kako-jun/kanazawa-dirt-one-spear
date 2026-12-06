@@ -768,8 +768,9 @@ body {
   font-size: 11px;
   font-weight: 900;
   letter-spacing: 0.2em;
-  /* 下の .np-rno の黒塊との間に隙間を確保し、赤い札が黒に隠れないようにする */
-  margin: 0 0 6px;
+  /* 下の .np-rno の黒塊との間に隙間を確保し、赤い札が黒に隠れないようにする。
+     札の背景は字面まで塗られて矩形が下にはみ出すため、実測で重ならない余白にする */
+  margin: 0 0 9px;
 }
 .np-race-kicker .np-honsi {
   background: var(--np-red);
