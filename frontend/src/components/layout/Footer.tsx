@@ -1,47 +1,31 @@
+const GUIDANCE =
+  '本紙は趣味・無料・応援目的のAI予想紙であり、的中を保証するものではありません。馬券の購入は自己責任でお願いします。'
+
+/**
+ * 紙面の最下部: 奥付＋発行行＋固定の案内帯。
+ * 固定帯と同じ文面の不可視ツインを流れの中に置き、
+ * 帯の高さぶんを確保して本文が隠れないようにする。
+ */
 export default function Footer() {
   return (
-    <footer className="bg-retro-slate text-retro-wheat mt-20 border-t-4 border-retro-brown-dark">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* 免責事項 */}
-        <div className="text-center mb-6 space-y-2">
-          <p className="text-sm opacity-80">
-            本サイトは非営利・研究目的で運営しています
-          </p>
-          <p className="text-sm opacity-80">
-            データ出典: ©地方競馬全国協会（NAR）
-          </p>
-          <p className="text-sm">
-            <a
-              href="https://www.keiba.go.jp/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-retro-gold-bright hover:underline"
-            >
-              NAR公式サイト
-            </a>
-          </p>
-        </div>
-
-        {/* 注意書き */}
-        <div className="border-t-2 border-retro-brown pt-6 text-center space-y-2">
-          <p className="text-xs opacity-60">
-            ※予想は必ず当たるものではありません。参考情報としてご覧ください。
-          </p>
-          <p className="text-xs opacity-60">
-            ギャンブル依存に注意し、余剰資金の範囲で楽しみましょう。
-          </p>
-          <p className="text-xs opacity-60">
-            20歳未満の方は馬券を購入できません。
-          </p>
-        </div>
-
-        {/* コピーライト */}
-        <div className="mt-6 text-center">
-          <p className="text-xs opacity-40 font-mono tracking-wide">
-            © 2025 金沢ダート一本槍 All Rights Reserved.
-          </p>
-        </div>
+    <div className="np-root">
+      <footer className="np-colophon">
+        <p>
+          金沢ダート一本槍 — 金沢競馬の三連単を1点だけ予想するAI予想サイト。データ出典はNAR公式（
+          <a href="https://www.keiba.go.jp/" target="_blank" rel="noopener noreferrer">
+            keiba.go.jp
+          </a>
+          ）。趣味・無料・応援目的のプロジェクトです。予想は必ず当たるものではありません。参考情報としてご覧ください。ギャンブル依存に注意し、余剰資金の範囲で楽しみましょう。20歳未満の方は馬券を購入できません。
+        </p>
+      </footer>
+      <div className="np-site-foot">
+        <span>金沢ダート一本槍 編集部</span>
+        <span className="np-build-version">© 金沢ダート一本槍</span>
       </div>
-    </footer>
+      <div className="np-guidance-clear" aria-hidden="true">
+        {GUIDANCE}
+      </div>
+      <div className="np-guidance-bar">{GUIDANCE}</div>
+    </div>
   )
 }

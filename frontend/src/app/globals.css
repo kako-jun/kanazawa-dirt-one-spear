@@ -513,3 +513,689 @@ html, body {
     rgba(0,0,0,0.04) 9px
   );
 }
+
+/* ================================================================
+   競馬新聞デザイン（Issue #5 / モック v9 承認済み）
+   紙＋墨＋印の赤。クラスは np- 接頭辞で既存の昭和システムと分離する。
+   ================================================================ */
+:root {
+  --np-paper: #F5EDD8;
+  --np-ink: #1B1815;
+  --np-red: #B5121B;
+  --np-serif: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "YuMincho", "Yu Mincho",
+    "Noto Serif JP", "Noto Serif CJK JP", Georgia, serif;
+  /* 見出し・キャッチは太いゴシックで詰めて打つ（実物の競馬新聞の文法） */
+  --np-gothic: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI",
+    "Yu Gothic", Meiryo, "Noto Sans JP", sans-serif;
+  --np-num: "Noto Serif", "Noto Serif CJK JP", "Times New Roman", Georgia,
+    "DejaVu Serif", serif;
+}
+
+/* 紙テクスチャ: 2048px シームレス生成ノイズ（低コントラスト）。
+   タイル周期は画面より大きく、模様の繰り返しは知覚できない。 */
+body {
+  background-image: url('/images/kanazawa-paper-texture.jpg');
+  background-size: 2048px 2048px;
+  background-color: #F5EDD8;
+}
+
+.np-root {
+  color: var(--np-ink);
+  font-family: var(--np-serif);
+  font-size: 13.5px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  line-break: strict;
+}
+.np-root h1, .np-root h2, .np-root h3, .np-root p { margin: 0; }
+.np-root a { color: var(--np-ink); text-decoration: underline; text-underline-offset: 2px; }
+
+.np-sheet {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 6px 12px 0;
+  border-left: 1px solid var(--np-ink);
+  border-right: 1px solid var(--np-ink);
+}
+.np-sheet > main { margin-bottom: auto; }
+
+/* ---------- 紙面上部 ----------
+   ロゴは左上隅に「塊」で小さく置く。日付・天候馬場はその周りに
+   小さい文字で詰め、右には耳広告を2枠並べる。 */
+.np-top-block {
+  position: relative;
+  display: grid;
+  grid-template-columns: 300px 1fr auto;
+  gap: 6px 14px;
+  align-items: stretch;
+  border-bottom: 3px double var(--np-ink);
+  padding-bottom: 5px;
+}
+/* 題字の地紋: 一本槍串刺しの絵は毎号変わらない紙面の顔なので、
+   題字ブロック一帯の背景に固定で敷く。画像は専用ストリップで、
+   構図全体が文字の無い情報欄右下の領域にだけ収まり、
+   ロゴ・発行情報・標語・耳広告のいずれにも絵は被らない。 */
+.np-masthead-art {
+  position: absolute;
+  inset: 0;
+  background-image: url('/images/kanazawa-spear-masthead-bg.jpg');
+  background-size: cover;
+  background-position: 50% 50%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.np-top-block > .np-brand,
+.np-top-block > .np-top-info,
+.np-top-block > .np-top-ears { position: relative; z-index: 1; }
+.np-brand { display: flex; flex-direction: column; }
+.np-brand .np-logo { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+.np-brand .np-brand-sub {
+  font-family: var(--np-gothic);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  margin-top: 2px;
+}
+.np-brand .np-brand-slogan {
+  font-family: var(--np-gothic);
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  color: var(--np-red);
+  margin: 5px 0 0;
+  white-space: nowrap;
+}
+.np-brand .np-brand-foot {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.np-top-info {
+  font-size: 11px;
+  line-height: 1.5;
+  border-left: 1px solid var(--np-ink);
+  padding-left: 12px;
+  display: flex;
+  flex-direction: column;
+}
+.np-top-info p { margin: 0; white-space: nowrap; }
+.np-top-ears { display: flex; gap: 10px; }
+.np-visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* 紙面の目次（サイト内ナビゲーション）: 題字帯の下に1行で置く */
+.np-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  align-items: center;
+  padding: 3px 0 0;
+  font-family: var(--np-gothic);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.np-nav .np-nav-k {
+  font-size: 9.5px;
+  letter-spacing: 0.3em;
+  border: 1px solid var(--np-ink);
+  padding: 1px 3px 1px calc(3px + 0.3em);
+  line-height: 1.3;
+}
+.np-nav a { text-decoration: none; white-space: nowrap; }
+.np-nav a:hover { color: var(--np-red); text-decoration: underline; }
+
+/* ---------- 広告枠（バナー風リンク置き場） ----------
+   背景は画像生成のアート（墨絵・版画風、文字なしの絵）を固定配置し、
+   その上に札・キャッチ・案内文・リンクを重ねる。文字の背には
+   紙色のスクリムを敷き、絵は下端や右端に覗かせる。
+   リンク先は実在コーナー3系統: 解説コーナー /ai、
+   検証コーナーと作戦（理論） /strategies。 */
+.np-ad-art { position: relative; overflow: hidden; }
+.np-ad-art > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.np-ad-art .np-ad-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.np-ad-tag {
+  align-self: flex-start;
+  display: inline-block;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  padding: 1px 3px 1px calc(3px + 0.3em);
+  border: 1px solid var(--np-ink);
+  background: var(--np-paper);
+  line-height: 1.3;
+}
+.np-ad-catch { font-family: var(--np-gothic); font-weight: 900; line-height: 1.25; margin: 0; }
+.np-ad-body { margin: 0; text-align: justify; line-break: strict; }
+.np-ad-go {
+  font-family: var(--np-gothic);
+  font-weight: 900;
+  white-space: nowrap;
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+/* 耳広告: 紙面上部の右に2枠（実物の新聞の題字脇広告の型） */
+.np-top-ears .np-ad-ear { width: 228px; height: 152px; }
+.np-ad-ear { border: 3px double var(--np-ink); }
+.np-ad-ear .np-ad-copy {
+  padding: 6px 8px 7px;
+  background: linear-gradient(180deg,
+    rgba(245, 237, 216, 0.96) 0%, rgba(245, 237, 216, 0.92) 52%,
+    rgba(245, 237, 216, 0.55) 78%, rgba(245, 237, 216, 0.18) 100%);
+}
+.np-ad-ear .np-ad-catch { font-size: 14.5px; margin-top: 5px; color: var(--np-red); white-space: nowrap; }
+.np-ad-ear .np-ad-body { font-size: 10.5px; line-height: 1.5; margin-top: 3px; }
+.np-ad-ear .np-ad-go { font-size: 11px; padding-top: 4px; }
+.np-ad-ear .np-img-ai { object-position: 50% 92%; }
+.np-ad-ear .np-img-moon { object-position: 50% 68%; }
+
+/* 記事の間の横長広告 */
+.np-ad-band {
+  border-top: 3px double var(--np-ink);
+  border-bottom: 3px double var(--np-ink);
+  margin: 12px 0 2px;
+  height: 118px;
+}
+.np-ad-band > img { object-position: 50% 72%; }
+.np-ad-band .np-ad-copy {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px 22px;
+  flex-wrap: wrap;
+  padding: 7px 14px 8px;
+  background: linear-gradient(90deg,
+    rgba(245, 237, 216, 0.94) 0%, rgba(245, 237, 216, 0.88) 46%,
+    rgba(245, 237, 216, 0.45) 74%, rgba(245, 237, 216, 0.10) 100%);
+}
+.np-ad-band .np-ad-tag { align-self: center; }
+.np-ad-band .np-ad-catch { font-size: clamp(19px, 2.6vw, 26px); letter-spacing: 0.02em; color: var(--np-red); }
+.np-ad-band .np-ad-body { font-size: 12px; flex: 1; min-width: 220px; }
+.np-ad-band .np-ad-go {
+  font-size: 14px;
+  margin-top: 0;
+  align-self: center;
+  background: var(--np-paper);
+  border: 1px solid var(--np-ink);
+  padding: 3px 8px;
+  text-decoration: none;
+}
+
+/* 面の下部の広告帯: 3枠を横に並べ、高さを揃える */
+.np-ad-foot {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.np-ad-cell { border: 3px double var(--np-ink); height: 148px; }
+.np-ad-cell > img { object-position: 82% 50%; }
+.np-ad-cell .np-ad-copy {
+  padding: 9px 12px 10px;
+  background: linear-gradient(90deg,
+    rgba(245, 237, 216, 0.95) 0%, rgba(245, 237, 216, 0.90) 54%,
+    rgba(245, 237, 216, 0.38) 80%, rgba(245, 237, 216, 0.08) 100%);
+}
+.np-ad-cell .np-ad-catch { font-size: 16px; margin-top: 6px; color: var(--np-red); max-width: 74%; }
+.np-ad-cell .np-ad-body { font-size: 11px; line-height: 1.55; margin-top: 4px; max-width: 63%; }
+.np-ad-cell .np-ad-go { font-size: 12px; padding-top: 5px; }
+
+/* ---------- レース見出し ---------- */
+.np-race-head { margin: 7px 0 0; }
+.np-race-kicker {
+  font-family: var(--np-gothic);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  /* 下の .np-rno の黒塊との間に隙間を確保し、赤い札が黒に隠れないようにする */
+  margin: 0 0 6px;
+}
+.np-race-kicker .np-honsi {
+  background: var(--np-red);
+  color: #fff;
+  padding: 1px 6px 1px calc(6px + 0.2em);
+  margin-right: 8px;
+}
+.np-race-band {
+  display: flex;
+  align-items: center;
+  gap: 8px 22px;
+  border-bottom: 2px solid var(--np-ink);
+  padding-bottom: 4px;
+}
+.np-race-headline {
+  font-family: var(--np-gothic);
+  font-weight: 900;
+  font-size: clamp(24px, 3.2vw, 34px);
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+  margin: 0;
+  white-space: nowrap;
+}
+.np-race-headline .np-rno {
+  /* inline-block にして背景を border box 内に閉じ込める
+     （inline のままだと背景が字面まで塗られ、上の行の赤い札を覆う） */
+  display: inline-block;
+  background: var(--np-ink);
+  color: var(--np-paper);
+  padding: 0 8px;
+  margin-right: 8px;
+}
+/* 見出し帯は「レース名（左）＋事実グリッド（右）」。
+   右には実データにある事実（日付・コース・出走頭数・天候・馬場）だけを詰める */
+.np-race-facts {
+  margin-left: auto;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 3px 22px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.np-race-facts .np-rf { white-space: nowrap; }
+.np-race-facts .np-rf-k {
+  font-family: var(--np-gothic);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin-right: 5px;
+}
+.np-race-facts b { font-weight: 900; font-size: 12.5px; }
+
+/* ---------- ヒーロー右欄 ----------
+   PC幅では一本槍ボックスの右に340pxで並び、ボックスと高さを揃える。
+   スマホでは一本槍ボックスの下に積む。 */
+.np-hero-side { display: flex; flex-direction: column; margin-top: 6px; }
+.np-hero-side .np-mini-box { flex: 1; }
+
+/* ---------- 一本槍ボックス ---------- */
+.np-spear {
+  background: var(--np-ink);
+  color: var(--np-paper);
+  padding: 7px 13px 6px;
+  margin: 8px 0 2px;
+  display: flex;
+  flex-direction: column;
+}
+.np-spear .np-spear-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.np-spear h2 {
+  margin: 0;
+  font-family: var(--np-gothic);
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+/* 「特選」の赤い札（専門紙一面の見せ方） */
+.np-spear .np-toku-tag {
+  background: var(--np-red);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  padding: 2px 4px 2px calc(4px + 0.3em);
+  white-space: nowrap;
+}
+.np-spear .np-spear-head .np-conf { font-size: 12px; letter-spacing: 0.1em; }
+.np-spear .np-spear-head .np-conf b { font-size: 17px; font-family: var(--np-num); }
+.np-spear .np-combo {
+  text-align: center;
+  font-family: var(--np-num);
+  font-weight: 900;
+  font-size: clamp(30px, 4.6vw, 42px);
+  letter-spacing: 0.1em;
+  line-height: 1.08;
+  margin: 0 0 2px;
+}
+.np-spear .np-combo .np-arrow { font-size: 0.55em; vertical-align: 0.18em; }
+.np-root .np-spear table { color: var(--np-paper); font-size: 12.5px; }
+.np-spear th, .np-spear td { border-top: 1px solid var(--np-paper); }
+.np-spear thead th { border-top: 2px solid var(--np-paper); border-bottom: 1px solid var(--np-paper); }
+.np-spear tbody tr:last-child td { border-bottom: 2px solid var(--np-paper); }
+.np-spear .np-place { font-weight: 900; white-space: nowrap; }
+.np-spear p { margin: auto 0 1px; padding-top: 4px; text-align: justify; font-size: 11.5px; line-height: 1.35; line-break: strict; }
+.np-spear .np-spear-note { margin: auto 0 1px; padding-top: 4px; font-size: 11.5px; line-height: 1.35; }
+.np-spear .np-spear-note p { margin: 0; padding-top: 0; }
+
+/* ---------- 節見出し ---------- */
+.np-section-head {
+  border-top: 3px solid var(--np-ink);
+  border-bottom: 1px solid var(--np-ink);
+  padding: 2px 0 2px;
+  margin: 9px 0 4px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.np-root h2.np-section-title { font-family: var(--np-gothic); font-weight: 900; font-size: 19px; margin: 0; letter-spacing: 0.02em; }
+.np-section-head .np-section-sub { font-size: 11px; margin: 0; line-height: 1.4; }
+
+/* ---------- 表 ---------- */
+.np-table-wrap { overflow-x: auto; }
+.np-root table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 11.5px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.np-root caption {
+  text-align: left;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  padding-bottom: 3px;
+}
+.np-root th, .np-root td {
+  border-top: 1px solid var(--np-ink);
+  padding: 2.5px 5px 2.5px 2px;
+  text-align: left;
+  vertical-align: middle;
+}
+.np-root thead th { border-top: 2px solid var(--np-ink); border-bottom: 1px solid var(--np-ink); font-family: var(--np-gothic); font-size: 11px; letter-spacing: 0.03em; white-space: nowrap; }
+.np-root tbody tr:last-child td { border-bottom: 2px solid var(--np-ink); }
+.np-root td.np-num, .np-root th.np-num { text-align: right; font-family: var(--np-num); }
+.np-root td.np-ctr, .np-root th.np-ctr { text-align: center; }
+
+/* 馬柱上部の枠色帯（専門紙の馬柱の色帯の翻案） */
+.np-waku-band {
+  display: flex;
+  border: 1px solid var(--np-ink);
+  border-bottom: none;
+  font-family: var(--np-num);
+  font-weight: 700;
+  font-size: 10.5px;
+  line-height: 1;
+}
+.np-waku-band span { flex: 1; text-align: center; padding: 3px 0 2px; }
+.np-waku-band span + span { border-left: 1px solid var(--np-ink); }
+
+/* 枠番チップ */
+.np-waku {
+  display: inline-block;
+  min-width: 1.7em;
+  text-align: center;
+  font-family: var(--np-num);
+  font-weight: 700;
+  font-size: 11.5px;
+  padding: 1px 3px;
+  border: 1px solid var(--np-ink);
+}
+.np-w1 { background: #FFFFFF; color: #1B1815; }
+.np-w2 { background: #222222; color: #FFFFFF; }
+.np-w3 { background: #D42B1E; color: #FFFFFF; }
+.np-w4 { background: #2056AE; color: #FFFFFF; }
+.np-w5 { background: #F2C200; color: #1B1815; }
+.np-w6 { background: #1E7A46; color: #FFFFFF; }
+.np-w7 { background: #E87722; color: #1B1815; }
+.np-w8 { background: #F0A8C0; color: #1B1815; }
+
+.np-umabashira .np-umaban { font-family: var(--np-num); font-weight: 900; font-size: 14px; text-align: center; }
+.np-umabashira .np-mark { text-align: center; font-size: 15px; font-weight: 900; }
+.np-umabashira .np-mark.np-top { color: var(--np-red); }
+.np-umabashira .np-name { font-weight: 900; font-size: 13.5px; white-space: nowrap; }
+.np-umabashira .np-recent { font-family: var(--np-num); letter-spacing: 0.22em; white-space: nowrap; }
+/* 騎手名は折り返さない。表を2つに割ると自動レイアウトが表ごとに
+   列幅を決め、1px の差で騎手名の折り返しが変わり行高がバラつくため */
+.np-umabashira td:nth-child(7) { white-space: nowrap; }
+.np-umabashira .np-recent b { color: var(--np-red); font-weight: 900; }
+.np-umabashira tr.np-pick td { background: rgba(181, 18, 27, 0.055); }
+.np-umabashira tr.np-pick .np-name { color: var(--np-red); }
+
+/* ---------- 小箱（囲み記事） ----------
+   一面の小箱は本日の内容だけに置く（時系列の並び）。 */
+.np-info-panes {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 12px;
+  margin-top: 10px;
+}
+.np-mini-box {
+  border: 1px solid var(--np-ink);
+  padding: 5px 9px 6px;
+  display: flex;
+  flex-direction: column;
+}
+.np-mini-box .np-pin-bottom { margin-top: auto; padding-top: 3px; }
+.np-mini-box h3 {
+  font-family: var(--np-gothic);
+  font-weight: 900;
+  font-size: 13.5px;
+  margin: 0 0 3px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--np-ink);
+  letter-spacing: 0.04em;
+}
+.np-mini-box h3 .np-red { color: var(--np-red); }
+.np-mini-box p { margin: 2px 0; font-size: 11.5px; line-height: 1.42; text-align: justify; line-break: strict; }
+.np-mini-box .np-big { font-family: var(--np-num); font-weight: 900; font-size: 15px; }
+.np-root .np-mini-box table { font-size: 11px; }
+.np-mini-box th, .np-mini-box td { padding: 1.2px 4px 1.2px 2px; border-top: none; border-bottom: 1px dotted var(--np-ink); }
+.np-mini-box tbody tr:last-child td { border-bottom: none; }
+.np-mini-box tr.np-today td { font-weight: 900; color: var(--np-red); }
+
+/* ---------- 本紙の成績 ----------
+   統計API（Statistics）と結果履歴（Result）の実項目で組む面。
+   過去のまとまりはここに一括する（時系列の並び）。 */
+.np-seiseki-panes {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 12px;
+  align-items: stretch;
+}
+.np-seiseki-panes + .np-seiseki-panes { margin-top: 12px; }
+.np-seiseki-pane {
+  border: 1px solid var(--np-ink);
+  padding: 7px 10px 8px;
+  display: flex;
+  flex-direction: column;
+}
+.np-seiseki-pane p { margin: 2px 0 4px; font-size: 11.5px; line-height: 1.45; text-align: justify; line-break: strict; }
+.np-seiseki-pane .np-big { font-family: var(--np-num); font-weight: 900; font-size: 15px; }
+.np-seiseki-pane .np-kaiko { margin-top: auto; padding-top: 4px; }
+.np-seiseki-pane .np-ruikei-note { margin-top: auto; padding-top: 4px; }
+.np-seiseki-pane .np-ruikei-note b { font-family: var(--np-num); }
+.np-seiseki-pane h3 {
+  font-family: var(--np-gothic);
+  font-weight: 900;
+  font-size: 13.5px;
+  margin: 0 0 5px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--np-ink);
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.np-seiseki-pane h3 .np-red { color: var(--np-red); }
+.np-seiseki-pane h3 .np-h3-sub { font-size: 10px; font-weight: 700; letter-spacing: 0.02em; }
+.np-seiseki-pane svg { display: block; width: 100%; height: auto; }
+.np-root .np-seiseki-pane table { font-size: 11px; }
+.np-seiseki-pane th, .np-seiseki-pane td { padding: 2px 4px 2px 2px; }
+.np-root table.np-monthly th, .np-root table.np-monthly td { text-align: center; }
+.np-root table.np-monthly tbody tr:last-child td { font-weight: 900; }
+.np-root table.np-results td.np-c, .np-root table.np-results th.np-c { font-family: var(--np-num); letter-spacing: 0.04em; white-space: nowrap; }
+.np-root table.np-results td.np-hit { color: var(--np-red); font-weight: 900; text-align: center; }
+.np-root table.np-results td.np-miss { color: var(--np-ink); opacity: 0.55; text-align: center; }
+.np-seiseki-pane .np-records { margin-top: auto; padding-top: 6px; }
+.np-seiseki-pane .np-records table th, .np-seiseki-pane .np-records table td { border-top: none; border-bottom: 1px dotted var(--np-ink); }
+.np-seiseki-pane .np-records tbody tr:last-child td { border-bottom: none; }
+.np-seiseki-total {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  border: 1px solid var(--np-ink);
+  margin-top: 12px;
+}
+.np-seiseki-total .np-cell { padding: 5px 9px 6px; }
+.np-seiseki-total .np-cell + .np-cell { border-left: 1px solid var(--np-ink); }
+.np-seiseki-total .np-cell .np-lbl { font-size: 10px; letter-spacing: 0.14em; font-family: var(--np-gothic); font-weight: 700; }
+.np-seiseki-total .np-cell .np-val { font-family: var(--np-num); font-weight: 900; font-size: 19px; line-height: 1.2; }
+.np-seiseki-total .np-cell .np-val.np-red { color: var(--np-red); }
+.np-seiseki-total .np-cell .np-val small { font-size: 10px; font-weight: 400; font-family: var(--np-serif); }
+
+/* ---------- 短評 ---------- */
+.np-cols { columns: 2; column-gap: 18px; column-rule: 1px solid var(--np-ink); }
+.np-cols p { margin: 0 0 5px; text-align: justify; font-size: 12.5px; line-height: 1.5; line-break: strict; }
+.np-cols p .np-tm { font-weight: 900; }
+.np-byline { font-size: 10.5px; letter-spacing: 0.15em; margin: 0 0 6px; }
+
+/* ---------- 脚注 ---------- */
+.np-notes { font-size: 11px; line-height: 1.5; margin-top: 8px; }
+.np-notes p { margin: 2px 0; text-align: justify; line-break: strict; }
+
+/* ---------- レース詳細の操作行 ---------- */
+.np-detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 0;
+}
+.np-btn {
+  font-family: var(--np-gothic);
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  border: 2px solid var(--np-ink);
+  background: var(--np-paper);
+  color: var(--np-ink);
+  padding: 4px 12px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+.np-btn:hover { background: var(--np-ink); color: var(--np-paper); }
+.np-btn.np-btn-red { border-color: var(--np-red); color: var(--np-red); }
+.np-btn.np-btn-red:hover { background: var(--np-red); color: #fff; }
+
+/* ---------- 奥付・最下行・固定帯 ---------- */
+.np-colophon { border-top: 3px solid var(--np-ink); margin-top: 12px; padding-top: 5px; font-size: 11px; }
+.np-colophon p { margin: 3px 0; text-align: justify; line-break: strict; }
+.np-site-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.np-build-version { margin-left: auto; }
+.np-guidance-bar, .np-guidance-clear {
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 6px 12px;
+  text-align: center;
+}
+.np-guidance-bar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  background: var(--np-ink);
+  color: var(--np-paper);
+  z-index: 10;
+  font-family: var(--np-serif);
+}
+.np-guidance-clear { visibility: hidden; }
+
+/* ---------- PC幅: 複数ペイン ----------
+   PC幅なら横並びにして縦を節約する。問題ない部分の表などは
+   2ペイン・3ペイン化する。ペイン間隔は12pxに統一し、
+   高さ・幅をグリッドで揃える。 */
+@media (min-width: 900px) {
+  .np-hero-panes {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 12px;
+    align-items: stretch;
+    margin-top: 6px;
+  }
+  .np-hero-side { margin-top: 0; }
+  .np-hero-panes .np-spear { margin: 0; }
+  .np-hero-panes .np-spear .np-combo { font-size: clamp(28px, 3.6vw, 38px); }
+  .np-uma-panes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .np-uma-panes table { font-size: 11px; }
+  .np-uma-panes th, .np-uma-panes td { padding: 2px 3px 2px 2px; }
+  .np-uma-panes .np-umabashira .np-name { font-size: 12.5px; }
+  .np-uma-panes .np-umabashira .np-umaban { font-size: 13px; }
+  .np-uma-panes .np-umabashira .np-recent { letter-spacing: 0.12em; }
+  .np-cols { columns: 3; column-gap: 16px; }
+  .np-notes { columns: 2; column-gap: 16px; }
+  .np-notes p { break-inside: avoid; }
+}
+
+/* ---------- 紙面上部: 狭い幅では縦に詰めて積む ---------- */
+@media (max-width: 899px) {
+  .np-top-block { grid-template-columns: 1fr; gap: 6px; }
+  /* 縦積みでは地紋ストリップはブロック下端に原寸比のまま薄く敷く
+     （cover で切り取ると馬が見切れるため） */
+  .np-masthead-art { background-size: 100% auto; background-position: 50% 100%; opacity: 0.55; }
+  .np-brand .np-logo { width: min(300px, 72%); }
+  .np-top-info { border-left: none; padding-left: 0; }
+  .np-top-info p { white-space: normal; }
+  .np-top-ears { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .np-top-ears .np-ad-ear { width: auto; height: 158px; }
+  .np-ad-ear .np-ad-catch { font-size: 12px; }
+  .np-info-panes { grid-template-columns: 1fr; }
+  .np-seiseki-panes { grid-template-columns: 1fr; }
+  .np-seiseki-total { grid-template-columns: repeat(3, 1fr); }
+  .np-seiseki-total .np-cell:nth-child(4) { border-left: none; }
+  .np-seiseki-total .np-cell:nth-child(n+4) { border-top: 1px solid var(--np-ink); }
+}
+
+/* ---------- モバイル ---------- */
+@media (max-width: 620px) {
+  .np-sheet { padding: 5px 8px 0; border-left: none; border-right: none; }
+  .np-brand .np-brand-sub { font-size: 9px; letter-spacing: 0.24em; }
+  .np-brand .np-brand-slogan { font-size: 14px; }
+  .np-top-info { font-size: 10.5px; }
+  .np-race-headline { font-size: clamp(21px, 6.6vw, 30px); line-height: 1.12; }
+  .np-race-band { flex-wrap: wrap; }
+  .np-race-facts { grid-template-columns: repeat(3, auto); gap: 2px 14px; margin-left: 0; font-size: 11px; }
+  .np-cols { columns: 1; }
+  .np-spear h2 { font-size: 18px; }
+  .np-guidance-bar { font-size: 11px; padding: 6px 10px; }
+  .np-umabashira .np-name { font-size: 13.5px; }
+  .np-ad-band { height: auto; min-height: 118px; }
+  .np-ad-band .np-ad-copy { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .np-ad-band .np-ad-tag { align-self: flex-start; }
+  .np-ad-band .np-ad-body { min-width: 0; flex-basis: auto; }
+  .np-ad-band .np-ad-go { align-self: flex-start; }
+  .np-ad-foot { grid-template-columns: 1fr; gap: 12px; }
+  .np-ad-cell { height: 138px; }
+}

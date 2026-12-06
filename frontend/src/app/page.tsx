@@ -3,51 +3,100 @@
 import { useEffect, useState } from 'react'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
-import HeroSection from '@/components/home/HeroSection'
-import LatestPredictionSection from '@/components/home/LatestPredictionSection'
-import RecentHitsSection from '@/components/home/RecentHitsSection'
-import StatsHighlightSection from '@/components/home/StatsHighlightSection'
-import RacecourseSection from '@/components/home/RacecourseSection'
-import CharacterDialogueSection from '@/components/home/CharacterDialogueSection'
-import { apiClient, Race, Prediction, Statistics, Result } from '@/lib/api-client'
+import RaceHeadline from '@/components/paper/RaceHeadline'
+import SpearBox from '@/components/paper/SpearBox'
+import EntriesTable from '@/components/paper/EntriesTable'
+import SectionHead from '@/components/paper/SectionHead'
+import { AdBand, AdFoot } from '@/components/paper/banners'
+import TrackMemo from '@/components/home/TrackMemo'
+import TodayPanes from '@/components/home/TodayPanes'
+import ShortComments from '@/components/home/ShortComments'
+import RecordsSection from '@/components/home/RecordsSection'
+import {
+  apiClient,
+  Prediction,
+  Race,
+  Result,
+  Statistics,
+} from '@/lib/api-client'
+
+interface HomeData {
+  dayRaces: Race[]
+  featureRace: Race | null
+  racesById: Map<string, Race>
+  predictionsById: Map<string, Prediction>
+  statistics: Statistics | null
+  results: Result[]
+}
 
 export default function Home() {
-  const [latestRace, setLatestRace] = useState<Race | null>(null)
-  const [latestPrediction, setLatestPrediction] = useState<Prediction | null>(null)
-  const [statistics, setStatistics] = useState<Statistics | null>(null)
-  const [recentResults, setRecentResults] = useState<Result[]>([])
+  const [data, setData] = useState<HomeData | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         setLoading(true)
-
-        // 並行してデータを取得
         const [races, stats, results] = await Promise.all([
           apiClient.getRaces(),
           apiClient.getStatistics(),
           apiClient.getResults(),
         ])
 
-        // 最新のレースを取得
-        if (races.length > 0) {
-          const latest = races[races.length - 1]
-          setLatestRace(latest)
+        const racesById = new Map(races.map((r) => [r.race_id, r]))
 
-          // 最新レースの予想を取得（エラーハンドリング付き）
-          try {
-            const prediction = await apiClient.getPrediction(latest.race_id)
-            setLatestPrediction(prediction)
-          } catch (error) {
-            console.log('予想がまだ生成されていません')
-          }
+        // 特集は直近の開催日の第10R（無ければその日の最終レース）。
+        // 予想はこの1点だけに決め打ちし、レース切替の要素は置かない。
+        let dayRaces: Race[] = []
+        let featureRace: Race | null = null
+        if (races.length > 0) {
+          const maxDate = races.reduce(
+            (max, r) => (r.date > max ? r.date : max),
+            races[0].date,
+          )
+          dayRaces = races
+            .filter((r) => r.date.slice(0, 10) === maxDate.slice(0, 10))
+            .sort((a, b) => a.race_number - b.race_number)
+          featureRace =
+            dayRaces.find((r) => r.race_number === 10) ??
+            dayRaces[dayRaces.length - 1] ??
+            null
         }
 
-        setStatistics(stats)
-        setRecentResults(results.slice(-3).reverse()) // 最新3件を逆順
+        // 特集レースと直近の結果10件ぶんの予想を取得
+        const predictionTargets = new Set<string>()
+        if (featureRace) predictionTargets.add(featureRace.race_id)
+        for (const r of results.slice(0, 10)) predictionTargets.add(r.race_id)
+        const predictionsById = new Map<string, Prediction>()
+        await Promise.all(
+          Array.from(predictionTargets).map(async (raceId) => {
+            try {
+              const pred = await apiClient.getPrediction(raceId)
+              predictionsById.set(raceId, pred)
+            } catch {
+              /* 予想がまだ無いレースは地図に入れない */
+            }
+          }),
+        )
+
+        setData({
+          dayRaces,
+          featureRace,
+          racesById,
+          predictionsById,
+          statistics: stats,
+          results,
+        })
       } catch (error) {
         console.error('Failed to fetch data:', error)
+        setData({
+          dayRaces: [],
+          featureRace: null,
+          racesById: new Map(),
+          predictionsById: new Map(),
+          statistics: null,
+          results: [],
+        })
       } finally {
         setLoading(false)
       }
@@ -56,47 +105,90 @@ export default function Home() {
     fetchData()
   }, [])
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-retro-sepia">
-        <div className="text-xl text-retro-brown">読み込み中...</div>
-      </div>
-    )
-  }
+  const featurePrediction = data?.featureRace
+    ? (data.predictionsById.get(data.featureRace.race_id) ?? null)
+    : null
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* ヘッダー */}
+    <div className="np-root np-sheet">
       <Header />
 
-      {/* メインコンテンツ */}
-      <main className="flex-1">
-        {/* メインビジュアル */}
-        <HeroSection />
+      <main>
+        {loading && <p style={{ padding: '24px 0' }}>読み込み中...</p>}
 
-        {/* 最新オッズ順予想 */}
-        <LatestPredictionSection
-          race={latestRace}
-          prediction={latestPrediction}
-        />
+        {!loading && data && (
+          <>
+            {data.featureRace ? (
+              <>
+                {/* レース見出し（本日） */}
+                <RaceHeadline
+                  race={data.featureRace}
+                  kicker={`本日の一本槍 — 予想は第${data.featureRace.race_number}Rの1点だけ`}
+                />
 
-        {/* 最近の的中実績 */}
-        <RecentHitsSection
-          results={recentResults}
-          statistics={statistics}
-        />
+                {/* 一本槍ボックス＋本日の馬場メモ（本日） */}
+                <div className="np-hero-panes">
+                  <SpearBox
+                    prediction={featurePrediction}
+                    entries={data.featureRace.entries}
+                  />
+                  <div className="np-hero-side">
+                    <TrackMemo race={data.featureRace} />
+                  </div>
+                </div>
 
-        {/* 統計ハイライト */}
-        <StatsHighlightSection statistics={statistics} />
+                {/* 本日の情報（本日） */}
+                <TodayPanes dayRaces={data.dayRaces} featureRace={data.featureRace} />
 
-        {/* キャラクター会話劇 */}
-        <CharacterDialogueSection />
+                {/* 出馬表（本日） */}
+                <SectionHead
+                  title="出馬表"
+                  sub="印は本紙AIの予想。近走は左が直近、数字は着順（赤は1着）。"
+                />
+                <EntriesTable race={data.featureRace} prediction={featurePrediction} />
 
-        {/* 金沢競馬場の魅力 */}
-        <RacecourseSection />
+                {/* AI短評（本日） */}
+                <ShortComments race={data.featureRace} prediction={featurePrediction} />
+              </>
+            ) : (
+              <div className="np-info-panes">
+                <section className="np-mini-box" aria-label="お知らせ">
+                  <h3>レースデータがまだありません</h3>
+                  <p>
+                    レースデータが登録され次第、その日の第10Rの一本槍予想をこの面に載せます。
+                  </p>
+                </section>
+              </div>
+            )}
+
+            {/* 記事の間の横長広告 */}
+            <AdBand />
+
+            {/* 本紙の成績（過去のまとまり） */}
+            <RecordsSection
+              results={data.results}
+              racesById={data.racesById}
+              predictionsById={data.predictionsById}
+              statistics={data.statistics}
+            />
+
+            {/* 脚注 */}
+            <div className="np-notes">
+              <p>
+                ※
+                本紙の印はAI予想の着順に基づく独自の付け方です（◎＝1着予想、○＝2着予想、▲＝3着予想）。一般の競馬新聞の印の意味とは異なります。
+              </p>
+              <p>
+                ※ 予想は必ず当たるものではありません。馬券の購入は自己責任で、適度に楽しみましょう。
+              </p>
+            </div>
+          </>
+        )}
       </main>
 
-      {/* フッター */}
+      {/* 面の下部の広告帯 */}
+      {!loading && <AdFoot />}
+
       <Footer />
     </div>
   )
